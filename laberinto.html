@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Laberinto Pro - Mobile & Desktop</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+        }
+        body {
+            display: flex; flex-direction: column; align-items: center; 
+            background-color: var(--bg); color: white; font-family: system-ui, sans-serif;
+            margin: 0; padding: 10px; touch-action: none;
+        }
+        canvas {
+            border: 3px solid var(--primary);
+            background-color: #1e293b;
+            max-width: 95vw; max-height: 50vh;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+        .controls {
+            display: grid;
+            grid-template-areas: 
+                ". up ."
+                "left down right";
+            gap: 12px; margin-top: 25px;
+        }
+        .btn-move {
+            width: 65px; height: 65px;
+            background: #334155; border: none; border-radius: 15px;
+            color: white; font-size: 28px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 5px 0 #1e293b;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-move:active { 
+            transform: translateY(4px); 
+            box-shadow: none; 
+            background: var(--primary); 
+        }
+        .up { grid-area: up; } .left { grid-area: left; } .down { grid-area: down; } .right { grid-area: right; }
+        
+        .menu { margin-top: 20px; }
+        .btn-reset {
+            padding: 12px 24px; background: var(--primary); color: white;
+            border: none; border-radius: 8px; font-weight: bold; cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-reset:active { opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+    <h2 style="margin: 10px 0; font-size: 1.2rem;">Laberinto de Annya</h2>
+    
+    <canvas id="mazeCanvas" width="400" height="400"></canvas>
+
+    <div class="controls">
+        <button class="btn-move up" onpointerdown="move('ArrowUp')">↑</button>
+        <button class="btn-move left" onpointerdown="move('ArrowLeft')">←</button>
+        <button class="btn-move down" onpointerdown="move('ArrowDown')">↓</button>
+        <button class="btn-move right" onpointerdown="move('ArrowRight')">→</button>
+    </div>
+
+    <div class="menu">
+        <button class="btn-reset" onclick="setup()">Generar Nuevo</button>
+    </div>
+
+    <script>
+        // --- CONFIGURACIÓN DE IMÁGENES ---
+        const imgPlayer = new Image(); 
+        imgPlayer.src = "https://placehold.co/100x100/6366f1/white?text=A"; // TU FOTO AQUÍ
+        const imgGoal = new Image(); 
+        imgGoal.src = "https://placehold.co/100x100/ef4444/white?text=♥";    // ICONO META
+
+        const canvas = document.getElementById('mazeCanvas');
+        const ctx = canvas.getContext('2d');
+        const rows = 12; const cols = 12; // Tamaño óptimo para móvil
+        const size = canvas.width / cols;
+        let grid = [], player, goal;
+
+        class Cell {
+            constructor(r, c) {
+                this.r = r; this.c = c;
+                this.walls = [true, true, true, true]; // Arriba, Derecha, Abajo, Izquierda
+                this.visited = false;
+            }
+            show() {
+                let x = this.c * size; let y = this.r * size;
+                ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
+                ctx.lineCap = "round";
+                
+                if (this.walls[0]) { ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+size,y); ctx.stroke(); }
+                if (this.walls[1]) { ctx.beginPath(); ctx.moveTo(x+size,y); ctx.lineTo(x+size,y+size); ctx.stroke(); }
+                if (this.walls[2]) { ctx.beginPath(); ctx.moveTo(x,y+size); ctx.lineTo(x+size,y+size); ctx.stroke(); }
+                if (this.walls[3]) { ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y+size); ctx.stroke(); }
+            }
+        }
+
+        function setup() {
+            grid = [];
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    grid.push(new Cell(r, c));
+                }
+            }
+            
+            let current = grid[0]; 
+            let stack = [];
+            current.visited = true;
+
+            // Generador de Laberinto (Backtracking)
+            while (true) {
+                let next = checkNeighbors(current);
+                if (next) {
+                    next.visited = true; 
+                    stack.push(current);
+                    removeWalls(current, next); 
+                    current = next;
+                } else if (stack.length > 0) { 
+                    current = stack.pop(); 
+                } else break;
+            }
+            player = { r: 0, c: 0 };
+            goal = { r: rows - 1, c: cols - 1 };
+            draw();
+        }
+
+        function checkNeighbors(cell) {
+            let n = []; 
+            let r = cell.r; let c = cell.c;
+            
+            let top = grid[idx(r-1, c)];
+            let right = grid[idx(r, c+1)];
+            let bottom = grid[idx(r+1, c)];
+            let left = grid[idx(r, c-1)];
+
+            if (top && !top.visited) n.push(top);
+            if (right && !right.visited) n.push(right);
+            if (bottom && !bottom.visited) n.push(bottom);
+            if (left && !left.visited) n.push(left);
+
+            return n.length > 0 ? n[Math.floor(Math.random()*n.length)] : undefined;
+        }
+
+        function idx(r, c) { 
+            if (r<0 || c<0 || r>rows-1 || c>cols-1) return -1;
+            return c + r * cols; 
+        }
+
+        function removeWalls(a, b) {
+            let x = a.c - b.c;
+            if (x === -1) { a.walls[1] = false; b.walls[3] = false; }
+            else if (x === 1) { a.walls[3] = false; b.walls[1] = false; }
+            let y = a.r - b.r;
+            if (y === -1) { a.walls[2] = false; b.walls[0] = false; }
+            else if (y === 1) { a.walls[0] = false; b.walls[2] = false; }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            grid.forEach(c => c.show());
+            
+            // Dibujar Meta
+            ctx.drawImage(imgGoal, goal.c*size+4, goal.r*size+4, size-8, size-8);
+            // Dibujar Jugador
+            ctx.drawImage(imgPlayer, player.c*size+4, player.r*size+4, size-8, size-8);
+        }
+
+        function move(key) {
+            let cur = grid[idx(player.r, player.c)];
+            if ((key === 'ArrowUp' || key === 'w') && !cur.walls[0]) player.r--;
+            if ((key === 'ArrowRight' || key === 'd') && !cur.walls[1]) player.c++;
+            if ((key === 'ArrowDown' || key === 's') && !cur.walls[2]) player.r++;
+            if ((key === 'ArrowLeft' || key === 'a') && !cur.walls[3]) player.c--;
+            
+            draw();
+            
+            if (player.r === goal.r && player.c === goal.c) {
+                setTimeout(() => { 
+                    alert("¡Llegaste a la meta! ♥"); 
+                    setup(); 
+                }, 100);
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(e.key)) {
+                e.preventDefault();
+                move(e.key);
+            }
+        });
+
+        imgPlayer.onload = imgGoal.onload = () => draw(); 
+        setup();
+    </script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Chaos Dodge - Hard Mode</title>
+    <style>
+        body {
+            margin: 0; overflow: hidden; background: #000;
+            font-family: 'Courier New', Courier, monospace; color: #0f0;
+            display: flex; flex-direction: column; align-items: center;
+            touch-action: none; /* Bloquea el zoom y scroll accidental */
+        }
+        canvas {
+            display: block; background: #050505;
+            border-bottom: 2px solid #0f0;
+        }
+        .ui {
+            position: absolute; top: 10px; width: 100%;
+            display: flex; justify-content: space-around; pointer-events: none;
+            text-shadow: 0 0 10px #0f0;
+            z-index: 10;
+        }
+        .controls {
+            position: fixed; bottom: 0; width: 100%; height: 30%;
+            display: flex; z-index: 5;
+        }
+        .touch-zone {
+            flex: 1; height: 100%; opacity: 0.1;
+        }
+        #left-zone { background: linear-gradient(to right, #f00, transparent); }
+        #right-zone { background: linear-gradient(to left, #f00, transparent); }
+    </style>
+</head>
+<body>
+
+    <div class="ui">
+        <div>SCORE: <span id="score">0</span></div>
+        <div>NIVEL: <span id="level">1</span></div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="controls">
+        <div id="left-zone" class="touch-zone"></div>
+        <div id="right-zone" class="touch-zone"></div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // --- CONFIGURACIÓN DE IMÁGENES ---
+        const imgPlayer = new Image();
+        imgPlayer.src = "https://placehold.co/100x100/00ff00/000000?text=YO"; 
+
+        const imgEnemy = new Image();
+        imgEnemy.src = "https://placehold.co/100x100/ff0000/ffffff?text=!"; 
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            if(player) player.y = canvas.height - 120;
+        }
+        window.addEventListener('resize', resize);
+
+        let score = 0;
+        let level = 1;
+        let gameActive = true;
+        let moveLeft = false;
+        let moveRight = false;
+
+        const player = {
+            x: window.innerWidth / 2 - 20,
+            y: window.innerHeight - 120,
+            w: 45,
+            h: 45,
+            speed: 13
+        };
+
+        let enemies = [];
+        let lastSpawn = 0;
+        let spawnInterval = 600;
+        let baseSpeed = 6;
+
+        function spawnEnemy() {
+            const size = Math.random() * 50 + 25;
+            enemies.push({
+                x: Math.random() * (canvas.width - size),
+                y: -size,
+                w: size,
+                h: size,
+                speed: Math.random() * baseSpeed + 4,
+                sinMove: Math.random() > 0.6,
+                sinAmp: Math.random() * 6,
+                angle: 0,
+                rotSpeed: Math.random() * 0.15 - 0.07
+            });
+        }
+
+        function update(time = 0) {
+            if (!gameActive) return;
+
+            // Efecto de rastro de neón
+            ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            level = Math.floor(score / 15) + 1;
+            document.getElementById('level').innerText = level;
+            baseSpeed = 6 + (level * 0.6);
+            spawnInterval = Math.max(120, 600 - (level * 25));
+
+            if (moveLeft && player.x > 0) player.x -= player.speed;
+            if (moveRight && player.x < canvas.width - player.w) player.x += player.speed;
+
+            if (time - lastSpawn > spawnInterval) {
+                spawnEnemy();
+                lastSpawn = time;
+            }
+
+            // Jugador
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = "#0f0";
+            ctx.drawImage(imgPlayer, player.x, player.y, player.w, player.h);
+            ctx.shadowBlur = 0;
+
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                let e = enemies[i];
+                e.y += e.speed;
+                e.angle += e.rotSpeed;
+
+                if (e.sinMove) {
+                    e.x += Math.sin(time / 150) * e.sinAmp;
+                }
+
+                ctx.save();
+                ctx.translate(e.x + e.w/2, e.y + e.h/2);
+                ctx.rotate(e.angle);
+                ctx.drawImage(imgEnemy, -e.w/2, -e.h/2, e.w, e.h);
+                ctx.restore();
+
+                // Colisión con margen de seguridad
+                if (player.x + 8 < e.x + e.w &&
+                    player.x + player.w - 8 > e.x &&
+                    player.y + 8 < e.y + e.h &&
+                    player.y + player.h - 8 > e.y) {
+                    gameOver();
+                }
+
+                if (e.y > canvas.height) {
+                    enemies.splice(i, 1);
+                    score++;
+                    document.getElementById('score').innerText = score;
+                }
+            }
+            requestAnimationFrame(update);
+        }
+
+        function gameOver() {
+            gameActive = false;
+            ctx.fillStyle = "#f00";
+            ctx.font = "bold 30px Courier New";
+            ctx.textAlign = "center";
+            ctx.fillText("CONEXIÓN PERDIDA", canvas.width/2, canvas.height/2);
+            ctx.fillStyle = "white";
+            ctx.font = "18px Courier New";
+            ctx.fillText("Reiniciando sistema...", canvas.width/2, canvas.height/2 + 40);
+            setTimeout(() => location.reload(), 2500);
+        }
+
+        // Eventos táctiles mejorados
+        const lZone = document.getElementById('left-zone');
+        const rZone = document.getElementById('right-zone');
+
+        lZone.addEventListener('pointerdown', (e) => { e.preventDefault(); moveLeft = true; });
+        lZone.addEventListener('pointerup', () => moveLeft = false);
+        lZone.addEventListener('pointerleave', () => moveLeft = false);
+
+        rZone.addEventListener('pointerdown', (e) => { e.preventDefault(); moveRight = true; });
+        rZone.addEventListener('pointerup', () => moveRight = false);
+        rZone.addEventListener('pointerleave', () => moveRight = false);
+
+        // Teclado
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') moveLeft = true;
+            if (e.key === 'ArrowRight') moveRight = true;
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft') moveLeft = false;
+            if (e.key === 'ArrowRight') moveRight = false;
+        });
+
+        resize();
+        update();
+    </script>
+</body>
+</html>

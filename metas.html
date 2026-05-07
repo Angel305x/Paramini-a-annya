@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metas y Sueños</title>
+    <style>
+        /* Estilos Generales */
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f9; color: #333; }
+        nav { background-color: #0056b3; padding: 15px; text-align: center; }
+        nav a { color: white; margin: 0 15px; text-decoration: none; font-weight: bold; }
+        nav a:hover { text-decoration: underline; }
+        
+        .container { width: 85%; max-width: 800px; margin: 20px auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        
+        h1 { color: #0056b3; margin-bottom: 5px; }
+        h2 { font-weight: normal; color: #666; font-style: italic; margin-top: 0; }
+        
+        /* Lista de Metas */
+        .metas-list { list-style-type: none; padding: 0; line-height: 1.8; font-size: 1.05em; }
+        .metas-list li { margin-bottom: 12px; padding: 10px; border-bottom: 1px solid #eee; }
+        .metas-list strong { color: #0056b3; }
+
+        /* Sección del Buzón */
+        .buzon-section { margin-top: 40px; padding: 20px; background: #f0f2ff; border-radius: 12px; border: 1px solid #d1d5db; }
+        textarea { width: 100%; height: 100px; padding: 12px; border: 2px solid #ddd; border-radius: 8px; box-sizing: border-box; resize: none; font-size: 16px; margin-bottom: 10px; }
+        textarea:focus { border-color: #6366f1; outline: none; }
+        
+        button { width: 100%; padding: 12px; background-color: #6366f1; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #4f46e5; }
+
+        .suggestions-list { margin-top: 30px; }
+        .suggestion-item { background: #fff; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 5px solid #6366f1; box-shadow: 0 2px 5px rgba(0,0,0,0.05); position: relative; }
+        .suggestion-date { font-size: 12px; color: #888; margin-bottom: 5px; }
+        .delete-btn { position: absolute; top: 10px; right: 10px; background: #ff4d4d; color: white; border: none; border-radius: 4px; padding: 2px 8px; cursor: pointer; font-size: 11px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+         <a href="index.html">Inicio</a>
+    <a href="regalos.html">Regalos</a>
+    <a href="metas.html">Metas y Sueños</a>
+    <a href="Recuerdos.html">Recuerdos</a>
+    <a href="mini_juegos.html">Mini juegos</a>
+
+
+    </nav>
+
+    <div class="container">
+        <center>
+            <h1>MIS METAS</h1>
+            <h2>Y SUEÑOS CONTIGO</h2>
+        </center>
+        
+        <ul class="metas-list">
+            <li><strong>1. Enviar una prenda con perfume:</strong> Mandar una sudadera usada para sentir el aroma del otro al dormir.</li>
+            <li><strong>2. Dormir en videollamada:</strong> Dejar la cámara encendida toda la noche para despertar y verse mutuamente.</li>
+            <li><strong>3. Sincronizar una película:</strong> Ver una peli juntos.</li>
+            <li><strong>4. Cita de cocina virtual:</strong> Preparar la misma receta por cámara y cenar "juntos" a la distancia.</li>
+            <li><strong>5. Playlist juntos:</strong> Crear una lista de música en Spotify que cuente su historia de amor.</li>
+            <li><strong>6. Enviar paquetes sorpresa:</strong> Mandar cajas con dulces locales, cartas y detalles físicos por correo.</li>
+            <li><strong>7. Cartas de "Abre cuando...":</strong> Escribir sobres para momentos específicos (tristeza, alegría, enojo).</li>
+            <li><strong>8. Terminar un videojuego:</strong> Completar un modo historia o campaña cooperativa de principio a fin.</li>
+            <li><strong>9. Club de lectura de dos:</strong> Leer el mismo libro y dedicar una noche para hablarlo.</li>
+            <li><strong>10. Desayuno a domicilio:</strong> Sorprender al otro pidiéndole comida por una app hasta su casa.</li>
+            <li><strong>11. El abrazo del aeropuerto o terminal:</strong> El primer contacto físico real que borre todos los kilómetros.</li>
+            <li><strong>12. Medirse las manos:</strong> Poner las palmas juntas para comparar tamaños por primera vez.</li>
+            <li><strong>13. La primera foto real:</strong> Tener por fin una fotografía de ambos en el mismo encuadre sin ediciones.</li>
+            <li><strong>14. Caminar de la mano:</strong> Pasear por un parque sintiendo el contacto físico sin pantallas de por medio.</li>
+            <li><strong>15. Grabar un video juntos:</strong> Hacer un baile o un recuerdo divertido para TikTok.</li>
+            <li><strong>16. Intercambiar accesorios:</strong> Ponerse mutuamente un collar o pulsera que simbolice su unión.</li>
+            <li><strong>17. Oír la risa sin auriculares:</strong> Escuchar al otro reír.</li>
+            <li><strong>18. El primer beso real:</strong> No tengo que explicarlo.</li>
+            <li><strong>19. Conocer a la familia en persona:</strong> Tener la primera cena formal con los padres y hermanos del otro.</li>
+            <li><strong>20. Tour por la ciudad:</strong> Mostrarle al otro los lugares favoritos de donde uno vive.</li>
+            <li><strong>21. El frasco del ahorro:</strong> Juntar dinero en una cuenta común para el próximo boleto de viaje.</li>
+            <li><strong>22. Aprender otra lengua juntos:</strong> Planear estudiar alguna lengua nueva.</li>
+            <li><strong>23. Graduarse con apoyo:</strong> Terminar la secundaria o la prepa juntos.</li>
+            <li><strong>24. Tener una "Ciudad Meta":</strong> Acordar en qué lugar del mundo les gustaría vivir definitivamente.</li>
+            <li><strong>25. Primer viaje a solas:</strong> Planear unas vacaciones a la playa o montaña cuando tengamos 18.</li>
+            <li><strong>26. Aprender modismos locales:</strong> Dominar las palabras y jergas típicas de la ciudad del otro.</li>
+            <li><strong>27. Soñar con nuestra primera mascota:</strong> Elegir el nombre y la raza del animal que adoptaríamos al mudarnos juntos.</li>
+            <li><strong>28. Decorar nuestro cuarto futuro:</strong> Elegir muebles y pósteres para nuestro hogar compartido.</li>
+            <li><strong>29. Romper el récord de distancia:</strong> Demostrar que su relación es más fuerte que cualquier separación geográfica.</li>
+            <li><strong>30. El fin de la distancia:</strong> El día definitivo en que se muden juntos y no tengan que despedirse nunca más.</li>
+        </ul>
+
+        <!-- Sección del Buzón Integrada -->
+        <div class="buzon-section">
+            <center><h2>📥 Buzón de Sugerencias</h2></center>
+            <textarea id="suggestionInput" placeholder="Escribe tu sugerencia aquí..."></textarea>
+            <button onclick="saveSuggestion()">Enviar Sugerencia</button>
+            
+            <div class="suggestions-list" id="suggestionsList">
+                <!-- Aquí aparecerán las sugerencias -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', displaySuggestions);
+
+        function saveSuggestion() {
+            const input = document.getElementById('suggestionInput');
+            const text = input.value.trim();
+
+            if (text === "") {
+                alert("Por favor, escribe algo antes de enviar.");
+                return;
+            }
+
+            const suggestion = {
+                id: Date.now(),
+                text: text,
+                date: new Date().toLocaleString()
+            };
+
+            let suggestions = JSON.parse(localStorage.getItem('mySuggestions')) || [];
+            suggestions.unshift(suggestion);
+            localStorage.setItem('mySuggestions', JSON.stringify(suggestions));
+
+            input.value = "";
+            displaySuggestions();
+        }
+
+        function displaySuggestions() {
+            const list = document.getElementById('suggestionsList');
+            const suggestions = JSON.parse(localStorage.getItem('mySuggestions')) || [];
+
+            list.innerHTML = "<h3>Sugerencias Recibidas:</h3>";
+
+            if (suggestions.length === 0) {
+                list.innerHTML += "<p style='color: #888;'>Aún no hay sugerencias.</p>";
+                return;
+            }
+
+            suggestions.forEach(item => {
+                list.innerHTML += `
+                    <div class="suggestion-item">
+                        <div class="suggestion-date">${item.date}</div>
+                        <div>${item.text}</div>
+                        <button class="delete-btn" onclick="deleteSuggestion(${item.id})">Eliminar</button>
+                    </div>
+                `;
+            });
+        }
+
+        function deleteSuggestion(id) {
+            let suggestions = JSON.parse(localStorage.getItem('mySuggestions')) || [];
+            suggestions = suggestions.filter(item => item.id !== id);
+            localStorage.setItem('mySuggestions', JSON.stringify(suggestions));
+            displaySuggestions();
+        }
+    </script>
+</body>
+</html>

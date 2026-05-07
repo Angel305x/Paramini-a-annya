@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Parkour de Annya</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #000; font-family: sans-serif; }
+        canvas { display: block; background: linear-gradient(#1a2a6c, #b21f1f, #fdbb2d); }
+        .ui { position: absolute; top: 20px; left: 20px; color: white; font-size: 20px; text-shadow: 2px 2px #000; pointer-events: none; z-index: 10; }
+        .controls { position: fixed; bottom: 30px; width: 100%; display: flex; justify-content: center; z-index: 10; }
+        .btn-jump { 
+            width: 90px; height: 90px; background: rgba(255,255,255,0.3); 
+            border: 4px solid white; border-radius: 50%; color: white; 
+            font-weight: bold; font-size: 18px; touch-action: manipulation;
+        }
+        .btn-jump:active { background: rgba(255,255,255,0.5); }
+    </style>
+</head>
+<body>
+
+    <div class="ui">Distancia: <span id="score">0</span>m</div>
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="controls">
+        <button class="btn-jump" onpointerdown="jump()">SALTAR</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // --- CONFIGURACIÓN DE FOTOS ---
+        const imgPlayer = new Image();
+        // Cuando subas tu foto, cambia este link por el nombre de tu archivo (ej: "annya.png")
+        imgPlayer.src ="https://placehold.co/100x120/6366f1/white?text=Annya"; 
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let score = 0;
+        let gameActive = true;
+        const gravity = 0.8;
+
+        const player = {
+            x: 100,
+            y: 0,
+            w: 50,
+            h: 70,
+            dy: 0,
+            jumpForce: -16,
+            grounded: false
+        };
+
+        let platforms = [
+            { x: 50, y: canvas.height - 150, w: 400 }
+        ];
+
+        function jump() {
+            if (player.grounded) {
+                player.dy = player.jumpForce;
+                player.grounded = false;
+            }
+        }
+
+        function createPlatform() {
+            const last = platforms[platforms.length - 1];
+            const gap = Math.random() * 150 + 100; 
+            const newX = last.x + last.w + gap;
+            const variation = (Math.random() * 160) - 80;
+            const newY = Math.max(250, Math.min(canvas.height - 100, last.y + variation));
+            const newW = Math.random() * 200 + 150;
+            
+            platforms.push({ x: newX, y: newY, w: newW });
+        }
+
+        function update() {
+            if (!gameActive) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            let speed = 5 + (score / 1000); // Aumenta la dificultad más lento
+            score += 0.1;
+            document.getElementById('score').innerText = Math.floor(score);
+
+            player.dy += gravity;
+            player.y += player.dy;
+            player.grounded = false;
+
+            // Dibujar y mover plataformas
+            platforms.forEach(p => {
+                p.x -= speed;
+                
+                // Colisión mejorada
+                if (player.x + player.w - 10 > p.x && player.x + 10 < p.x + p.w) {
+                    if (player.y + player.h > p.y && player.y + player.h < p.y + player.dy + 15) {
+                        if (player.dy > 0) { // Solo si cae
+                            player.y = p.y - player.h;
+                            player.dy = 0;
+                            player.grounded = true;
+                        }
+                    }
+                }
+
+                // Dibujo estilo edificio
+                ctx.fillStyle = "#222";
+                ctx.fillRect(p.x, p.y, p.w, canvas.height); 
+                ctx.fillStyle = "#e94560"; 
+                ctx.fillRect(p.x, p.y, p.w, 10);
+            });
+
+            // Gestionar plataformas
+            if (platforms.length > 0 && platforms[0].x + platforms[0].w < -100) platforms.shift();
+            if (platforms.length < 5) createPlatform();
+
+            // Dibujar Jugador
+            ctx.drawImage(imgPlayer, player.x, player.y, player.w, player.h);
+
+            // Perder
+            if (player.y > canvas.height) {
+                gameActive = false;
+                alert("¡Caíste! Distancia: " + Math.floor(score) + "m");
+                location.reload();
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // Soporte para teclado
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
+                e.preventDefault();
+                jump();
+            }
+        });
+
+        update();
+    </script>
+</body>
+</html>

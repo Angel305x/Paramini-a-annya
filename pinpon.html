@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Mega Ping Pong - 1 vs 1</title>
+    <style>
+        body {
+            margin: 0; background: #111; color: white;
+            font-family: 'Arial Black', sans-serif; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center;
+            touch-action: none; /* Evita que la pantalla se mueva al jugar */
+        }
+        canvas {
+            background: #000; border: 4px solid #fff;
+            max-width: 95vw; max-height: 50vh;
+            margin-top: 10px;
+        }
+        .scoreboard {
+            display: flex; gap: 50px; font-size: 40px; margin: 10px;
+            text-shadow: 0 0 10px #fff;
+        }
+        .controls-container {
+            display: flex; width: 100%; justify-content: space-between;
+            padding: 10px; box-sizing: border-box; height: 35vh;
+        }
+        .side { display: flex; flex-direction: column; gap: 10px; }
+        .btn {
+            width: 75px; height: 75px; background: rgba(255,255,255,0.2);
+            border: 2px solid #fff; border-radius: 10px; color: white;
+            font-size: 30px; touch-action: manipulation;
+        }
+        .btn:active { background: rgba(255,255,255,0.5); }
+        .label { font-size: 10px; text-align: center; margin-bottom: 5px; color: #aaa; }
+        #modeStatus { font-size: 14px; font-weight: bold; }
+        button#resetBtn {
+            padding: 10px; background: #fff; border: none; border-radius: 5px;
+            font-weight: bold; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scoreboard">
+        <div id="p1Score">0</div>
+        <div id="p2Score">0</div>
+    </div>
+
+    <canvas id="pongCanvas"></canvas>
+
+    <div class="controls-container">
+        <!-- Controles Jugador 1 -->
+        <div class="side">
+            <div class="label">JUGADOR 1 (W/S)</div>
+            <button class="btn" onpointerdown="p1Up=true" onpointerup="p1Up=false" onpointerleave="p1Up=false">↑</button>
+            <button class="btn" onpointerdown="p1Down=true" onpointerup="p1Down=false" onpointerleave="p1Down=false">↓</button>
+        </div>
+
+        <div style="text-align: center; align-self: center;">
+            <div id="modeStatus" style="color: #0f0;">MODO: IA</div>
+            <button id="resetBtn" onclick="resetScore()" style="margin-top: 10px;">Reiniciar</button>
+        </div>
+
+        <!-- Controles Jugador 2 -->
+        <div class="side">
+            <div class="label">JUGADOR 2 (↑/↓)</div>
+            <button class="btn" onpointerdown="p2Up=true; isAI=false" onpointerup="p2Up=false" onpointerleave="p2Up=false">↑</button>
+            <button class="btn" onpointerdown="p2Down=true; isAI=false" onpointerup="p2Down=false" onpointerleave="p2Down=false">↓</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('pongCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // --- CONFIGURACIÓN DE FOTOS ---
+        const imgP1 = new Image();
+        imgP1.src = "https://placehold.co/40x150/0000ff/white?text=P1"; 
+        const imgP2 = new Image();
+        imgP2.src = "https://placehold.co/40x150/ff0000/white?text=P2"; 
+        const imgBall = new Image();
+        imgBall.src = "https://placehold.co/50x50/ffffff/000000?text=O"; 
+
+        canvas.width = 700;
+        canvas.height = 400;
+
+        let p1Score = 0, p2Score = 0;
+        let p1Up = false, p1Down = false, p2Up = false, p2Down = false;
+        let isAI = true; 
+
+        const paddleWidth = 15, paddleHeight = 80;
+        const player1 = { x: 10, y: canvas.height/2 - 40 };
+        const player2 = { x: canvas.width - 25, y: canvas.height/2 - 40 };
+        const ball = { x: canvas.width/2, y: canvas.height/2, r: 10, speedX: 5, speedY: 5 };
+
+        function resetBall() {
+            ball.x = canvas.width/2;
+            ball.y = canvas.height/2;
+            ball.speedX = ball.speedX > 0 ? -5 : 5; 
+            ball.speedY = (Math.random() - 0.5) * 10;
+        }
+
+        function checkCollision(b, p) {
+            return b.x < p.x + paddleWidth && b.x + b.r > p.x && 
+                   b.y < p.y + paddleHeight && b.y + b.r > p.y;
+        }
+
+        function update() {
+            if (p1Up && player1.y > 0) player1.y -= 7;
+            if (p1Down && player1.y < canvas.height - paddleHeight) player1.y += 7;
+
+            if (isAI) {
+                document.getElementById('modeStatus').innerText = "MODO: IA";
+                document.getElementById('modeStatus').style.color = "#0f0";
+                let targetY = ball.y - (paddleHeight / 2);
+                player2.y += (targetY - player2.y) * 0.08; // IA ligeramente más lenta para que sea ganable
+            } else {
+                document.getElementById('modeStatus').innerText = "MODO: 1 VS 1";
+                document.getElementById('modeStatus').style.color = "#f0f";
+                if (p2Up && player2.y > 0) player2.y -= 7;
+                if (p2Down && player2.y < canvas.height - paddleHeight) player2.y += 7;
+            }
+
+            ball.x += ball.speedX;
+            ball.y += ball.speedY;
+
+            if (ball.y <= 0 || ball.y >= canvas.height) ball.speedY *= -1;
+
+            let paddle = (ball.x < canvas.width/2) ? player1 : player2;
+            if (checkCollision(ball, paddle)) {
+                let collidePoint = (ball.y - (paddle.y + paddleHeight/2)) / (paddleHeight/2);
+                let angleRad = collidePoint * Math.PI/4;
+                let direction = (ball.x < canvas.width/2) ? 1 : -1;
+                
+                ball.speedX = direction * Math.abs(ball.speedX) * 1.05; 
+                ball.speedY = Math.sin(angleRad) * 8;
+            }
+
+            if (ball.x < 0) { p2Score++; resetBall(); }
+            if (ball.x > canvas.width) { p1Score++; resetBall(); }
+
+            document.getElementById('p1Score').innerText = p1Score;
+            document.getElementById('p2Score').innerText = p2Score;
+
+            draw();
+            requestAnimationFrame(update);
+        }
+
+        function draw() {
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.setLineDash([10, 10]);
+            ctx.strokeStyle = "rgba(255,255,255,0.5)";
+            ctx.beginPath();
+            ctx.moveTo(canvas.width/2, 0);
+            ctx.lineTo(canvas.width/2, canvas.height);
+            ctx.stroke();
+
+            ctx.drawImage(imgP1, player1.x, player1.y, paddleWidth, paddleHeight);
+            ctx.drawImage(imgP2, player2.x, player2.y, paddleWidth, paddleHeight);
+            ctx.drawImage(imgBall, ball.x - ball.r, ball.y - ball.r, ball.r*2, ball.r*2);
+        }
+
+        function resetScore() {
+            p1Score = 0; p2Score = 0; isAI = true; resetBall();
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key.toLowerCase() === 'w') p1Up = true;
+            if (e.key.toLowerCase() === 's') p1Down = true;
+            if (e.key === 'ArrowUp') { p2Up = true; isAI = false; }
+            if (e.key === 'ArrowDown') { p2Down = true; isAI = false; }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key.toLowerCase() === 'w') p1Up = false;
+            if (e.key.toLowerCase() === 's') p1Down = false;
+            if (e.key === 'ArrowUp') p2Up = false;
+            if (e.key === 'ArrowDown') p2Down = false;
+        });
+
+        update();
+    </script>
+</body>
+</html>

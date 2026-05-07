@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notebook by Angel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: #fefefe;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Portada */
+        .portada {
+            width: 350px;
+            height: 550px;
+            background: repeating-linear-gradient(
+                0deg,
+                #d4ecff,
+                #d4ecff 30px,
+                #ffffff 30px,
+                #ffffff 60px
+            );
+            border: 10px solid #ffccdd;
+            border-left: 50px solid #ffccdd;
+            border-radius: 15px;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            padding: 20px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .portada:hover {
+            transform: scale(1.02);
+        }
+
+        .titulo {
+            font-size: 2.2em;
+            color: #ff80aa;
+            font-weight: bold;
+            text-align: center;
+            letter-spacing: 2px;
+            margin-top: 10px;
+        }
+
+        .titulo span {
+            display: inline-block;
+            background-color: #ffe4f0;
+            border-radius: 8px;
+            padding: 2px 8px;
+            margin: 0 2px;
+            transform: rotate(-5deg);
+        }
+
+        .imagen {
+            width: 120px;
+            margin: 20px auto;
+            display: block;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.1));
+        }
+
+        .etiqueta {
+            width: 85%;
+            padding: 10px;
+            margin: 20px auto;
+            border: 2px dashed #ffb6c1;
+            border-radius: 10px;
+            background-color: white;
+            font-size: 1.1em;
+            color: #ff66aa;
+            text-align: center;
+        }
+
+        .decoracion {
+            position: absolute;
+            font-size: 1.8em;
+            user-select: none;
+        }
+
+        .corazon { color: #ff99cc; }
+        .estrella { color: #aeefff; }
+
+        .inferior {
+            position: absolute;
+            bottom: 20px;
+            right: 25px;
+            font-size: 0.85em;
+            color: #f199c9;
+            font-style: italic;
+        }
+
+        /* Página Interior (Abierta) */
+        #paginaInterior {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(255, 240, 245, 0.9);
+            z-index: 10;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .cuaderno-abierto {
+            display: flex;
+            width: 95%;
+            max-width: 900px;
+            height: 85vh;
+            background: white;
+            box-shadow: 0px 20px 50px rgba(0,0,0,0.15);
+            border-radius: 5px;
+            position: relative;
+            border: 5px solid #ffccdd;
+        }
+
+        /* El lomo del libro */
+        .cuaderno-abierto::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to right, #ddd, #fff, #ddd);
+            z-index: 5;
+            transform: translateX(-50%);
+        }
+
+        .hoja {
+            flex: 1;
+            height: 100%;
+            background: repeating-linear-gradient(
+                to bottom,
+                #fff,
+                #fff 27px,
+                #eef6ff 27px,
+                #eef6ff 28px
+            );
+            padding: 40px 30px;
+            overflow-y: auto;
+            line-height: 1.6;
+            color: #444;
+            position: relative;
+        }
+
+        .hoja h2 {
+            font-family: 'Caveat', cursive;
+            color: #ff69b4;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            text-decoration: underline wavy #ffc0cb;
+        }
+
+        .cerrar {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ff69b4;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 18px;
+            font-size: 0.9em;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 105, 180, 0.3);
+            z-index: 20;
+        }
+
+        @media (max-width: 768px) {
+            .cuaderno-abierto {
+                flex-direction: column;
+                height: 90vh;
+            }
+            .cuaderno-abierto::before {
+                width: 100%;
+                height: 2px;
+                left: 0;
+                top: 50%;
+                transform: translateY(-50%);
+            }
+            .hoja {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PORTADA -->
+    <div class="portada" id="portada" onclick="abrirCuaderno()">
+        <div class="titulo">
+            <span>N</span><span>O</span><span>T</span><span>E</span> BOOK
+        </div>
+
+        <img class="imagen" src="https://pngimg.com/uploads/hello_kitty/hello_kitty_PNG20.png" alt="Kitty">
+
+        <div class="etiqueta">DEDICADO A MI NIÑA ✨</div>
+
+        <img class="imagen" src="https://pngimg.com/uploads/hello_kitty/hello_kitty_PNG43.png" alt="Kitty 2">
+
+        <div class="decoracion corazon" style="top: 30px; left: 70px;">❤</div>
+        <div class="decoracion estrella" style="top: 60px; right: 40px;">★</div>
+        <div class="decoracion estrella" style="bottom: 90px; left: 30px;">★</div>
+        <div class="decoracion corazon" style="bottom: 70px; right: 70px;">❤</div>
+
+        <div class="inferior">con amor, Angel</div>
+    </div>
+
+    <!-- CUADERNO ABIERTO -->
+    <div id="paginaInterior">
+        <button class="cerrar" onclick="cerrarCuaderno()">✿ Cerrar</button>
+
+        <div class="cuaderno-abierto">
+            <!-- Página Izquierda -->
+            <div class="hoja">
+                <h2>✧ Lo que siento... ✧</h2>
+                <p>
+                    No sé exactamente cómo empezar estas palabras sin que se me enrede el alma, pero necesito decirte lo que llevo dentro. 
+                    Desde que llegaste a mi vida, algo cambió en mí por completo. No solo ocupas mis pensamientos, sino que llenas mi corazón de una forma que nunca antes había sentido.
+                    <br><br>
+                    Hay algo en ti que me desarma y me reconstruye al mismo tiempo. Tu sonrisa tiene el poder de calmar mis días más difíciles, y tu voz me acompaña como un eco suave que me recuerda que todo estará bien.
+                    <br><br>
+                    <strong>TE ADORO MÁS DE LO QUE TE IMAGINAS.</strong>
+                </p>
+            </div>
+
+            <!-- Página Derecha -->
+            <div class="hoja">
+                <h2>✧ ¡FELICIDADES! ✧</h2>
+                <p>
+                    Hoy celebramos otro año más en tu vida, y no puedo evitar sonreír por todo lo que hemos vivido. Cada día a tu lado ha sido una página escrita con risas y una conexión que crece cada vez más.
+                    <br><br>
+                    Eres una chica fascinante. Con tu forma de ser iluminas todo a tu alrededor. Ya son 14 años y mi mayor deseo es estar contigo en todos y cada uno de tus cumpleaños.
+                    <br><br>
+                    Te amo con todo mi corazón y siempre estaré para ti.
+                    <br><br>
+                    Con mucho cariño,<br>
+                    <strong>Angel.</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirCuaderno() {
+            document.getElementById('portada').style.display = 'none';
+            document.getElementById('paginaInterior').style.display = 'flex';
+        }
+
+        function cerrarCuaderno() {
+            document.getElementById('paginaInterior').style.display = 'none';
+            document.getElementById('portada').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
